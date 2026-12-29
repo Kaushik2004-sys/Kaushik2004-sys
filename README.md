@@ -70,7 +70,14 @@
 
 ## 🟩 GitHub Statistics
 
-[View my GitHub statistics and repositories](https://github.com/Kaushik2004-sys?tab=repositories)
+<p align="center">
+  <img src="./assets/stats.svg"
+       width="48%"
+       alt="GitHub Statistics"/>
+  <img src="./assets/languages.svg"
+       width="48%"
+       alt="Top Languages"/>
+</p>
 
 ## 🟩 Contribution Activity
 

@@ -1,32 +1,42 @@
 const fs = require("fs");
-const path = require("path");
 
 const token = process.env.GITHUB_TOKEN;
 const username = "Kaushik2004-sys";
 
-async function generate() {
-  if (!token) {
-    throw new Error("GITHUB_TOKEN is missing");
-  }
-
-  const query = `
-    query($username: String!) {
-      user(login: $username) {
-        contributionsCollection {
-          contributionCalendar {
-            totalContributions
-            weeks {
-              contributionDays {
-                contributionCount
-                weekday
-                date
-              }
-            }
+const query = `
+query($username: String!) {
+  user(login: $username) {
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC) {
+      totalCount
+      nodes {
+        stargazerCount
+        languages(first: 10) {
+          edges {
+            size
+            node { name color }
           }
         }
       }
     }
-  `;
+    contributionsCollection {
+      totalCommitContributions
+      totalPullRequestContributions
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            contributionCount
+            weekday
+            date
+          }
+        }
+      }
+    }
+  }
+}`;
+
+async function main() {
+  if (!token) throw new Error("Missing GitHub token");
 
   const response = await fetch(
     "https://api.github.com/graphql",
@@ -49,11 +59,33 @@ async function generate() {
     throw new Error(JSON.stringify(result));
   }
 
-  const calendar =
-    result.data.user.contributionsCollection
-      .contributionCalendar;
+  const user = result.data.user;
+  const repos = user.repositories;
+  const contributions = user.contributionsCollection;
+  const calendar = contributions.contributionCalendar;
 
-  const colors = [
+  fs.mkdirSync("assets", { recursive: true });
+
+  function save(name, content) {
+    fs.writeFileSync(`assets/${name}.svg`, content);
+    console.log(`Generated ${name}.svg`);
+  }
+
+  function escape(value) {
+    return String(value).replace(
+      /[&<>"']/g,
+      c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;"
+      })[c]
+    );
+  }
+
+  // 1. CONTRIBUTION GRAPH
+  const greens = [
     "#161b22",
     "#0e4429",
     "#006d32",
@@ -80,53 +112,165 @@ async function generate() {
           width="11"
           height="11"
           rx="2"
-          fill="${colors[level]}">
+          fill="${greens[level]}">
           <title>${day.date}: ${count} contributions</title>
         </rect>`;
     });
   });
 
-  const svg = `
+  save("contribution", `
   <svg xmlns="http://www.w3.org/2000/svg"
-       width="800" height="190"
-       viewBox="0 0 800 190">
+       width="800" height="190">
     <rect width="800" height="190"
           rx="12" fill="#0d1117"/>
-
-    <text x="30" y="32"
-          fill="#39d353"
-          font-family="Arial"
-          font-size="18"
+    <text x="30" y="32" fill="#39d353"
+          font-size="18" font-family="Arial"
           font-weight="bold">
       GITHUB CONTRIBUTION ACTIVITY
     </text>
-
     ${squares}
-
-    <text x="30" y="180"
-          fill="#8b949e"
-          font-family="Arial"
-          font-size="12">
+    <text x="30" y="180" fill="#8b949e"
+          font-size="12" font-family="Arial">
       ${calendar.totalContributions} contributions in the last year
     </text>
-  </svg>`;
+  </svg>`);
 
-  const output = path.join(
-    "assets",
-    "contribution.svg"
+  // 2. GITHUB STATISTICS
+  const stars = repos.nodes.reduce(
+    (sum, repo) => sum + repo.stargazerCount,
+    0
   );
 
-  fs.mkdirSync("assets", { recursive: true });
-  fs.writeFileSync(output, svg);
+  const stats = [
+    ["Public Repositories", repos.totalCount],
+    ["Total Stars", stars],
+    ["Commits (last year)",
+      contributions.totalCommitContributions],
+    ["Pull Requests (last year)",
+      contributions.totalPullRequestContributions]
+  ];
 
-  console.log("SVG generated:", output);
-  console.log(
-    "Total contributions:",
-    calendar.totalContributions
+  let rows = "";
+
+  stats.forEach(([label, value], index) => {
+    const y = 80 + index * 42;
+
+    rows += `
+      <circle cx="32" cy="${y - 4}"
+              r="4" fill="#39d353"/>
+      <text x="48" y="${y}"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="15">
+        ${label}
+      </text>
+      <text x="355" y="${y}"
+            fill="#39d353"
+            font-family="Arial"
+            font-size="17" font-weight="bold"
+            text-anchor="end">
+        ${value}
+      </text>`;
+  });
+
+  save("stats", `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="400" height="250">
+    <rect width="400" height="250"
+          rx="12" fill="#0d1117"/>
+    <rect x="1" y="1" width="398"
+          height="248" rx="12"
+          fill="none" stroke="#30363d"/>
+    <text x="30" y="38"
+          fill="#39d353" font-family="Arial"
+          font-size="20" font-weight="bold">
+      GITHUB STATISTICS
+    </text>
+    ${rows}
+  </svg>`);
+
+  // 3. TOP PROGRAMMING LANGUAGES
+  const languageMap = {};
+
+  repos.nodes.forEach(repo => {
+    repo.languages.edges.forEach(edge => {
+      const name = edge.node.name;
+
+      if (!languageMap[name]) {
+        languageMap[name] = {
+          size: 0,
+          color: edge.node.color || "#39d353"
+        };
+      }
+
+      languageMap[name].size += edge.size;
+    });
+  });
+
+  const languages = Object.entries(languageMap)
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, 5);
+
+  const total = languages.reduce(
+    (sum, item) => sum + item[1].size,
+    0
   );
+
+  let languageRows = "";
+
+  languages.forEach(([name, info], index) => {
+    const percentage = total
+      ? (info.size / total * 100)
+      : 0;
+
+    const y = 70 + index * 36;
+
+    languageRows += `
+      <text x="30" y="${y}"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="13">
+        ${escape(name)}
+      </text>
+      <text x="355" y="${y}"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="13"
+            text-anchor="end">
+        ${percentage.toFixed(1)}%
+      </text>
+      <rect x="30" y="${y + 8}"
+            width="325" height="6"
+            rx="3" fill="#21262d"/>
+      <rect x="30" y="${y + 8}"
+            width="${325 * percentage / 100}"
+            height="6" rx="3"
+            fill="${info.color}"/>`;
+  });
+
+  if (!languages.length) {
+    languageRows = `
+      <text x="30" y="90" fill="#8b949e"
+            font-family="Arial" font-size="14">
+        No public repository languages detected yet.
+      </text>`;
+  }
+
+  save("languages", `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="400" height="250">
+    <rect width="400" height="250"
+          rx="12" fill="#0d1117"/>
+    <rect x="1" y="1" width="398"
+          height="248" rx="12"
+          fill="none" stroke="#30363d"/>
+    <text x="30" y="38"
+          fill="#39d353" font-family="Arial"
+          font-size="20" font-weight="bold">
+      TOP LANGUAGES
+    </text>
+    ${languageRows}
+  </svg>`);
 }
 
-generate().catch(error => {
+main().catch(error => {
   console.error(error);
   process.exit(1);
 });
