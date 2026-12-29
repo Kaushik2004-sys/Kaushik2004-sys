@@ -1,11 +1,5 @@
 <div align="center">
-
-# 🟩 K A U S H I K
-
-### `B.Sc. IT Student | Aspiring Data Analyst`
-
-🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩
-
+<img src="./assets/header.svg" width="100%" alt="Kaushik contribution squares profile header"/>
 </div>
 
 ## 🟩 About Me

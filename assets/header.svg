@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="800" height="260"
+     viewBox="0 0 800 260">
+
+  <rect width="800" height="260"
+        rx="12" fill="#0D1117"/>
+
+  <text x="400" y="45"
+        fill="#8B949E"
+        font-family="monospace"
+        font-size="14"
+        text-anchor="middle">
+    CONTRIBUTION GRID / PROFILE
+  </text>
+
+  <defs>
+    <pattern id="grid" width="14" height="14"
+             patternUnits="userSpaceOnUse">
+      <rect width="11" height="11"
+            rx="2" fill="#161B22"/>
+    </pattern>
+  </defs>
+
+  <rect x="20" y="65" width="760" height="140"
+        fill="url(#grid)"/>
+
+  <g fill="#39D353">
+    <!-- K -->
+    <path d="M70 85h11v81H70z M84 115h11v14H84z
+             M98 101h11v14H98z M112 87h11v14h-11z
+             M98 129h11v14H98z M112 143h11v14h-11z"/>
+
+    <!-- A -->
+    <path d="M150 99h11v67h-11z M164 85h28v11h-28z
+             M192 99h11v67h-11z M164 127h28v11h-28z"/>
+
+    <!-- U -->
+    <path d="M230 85h11v67h-11z M244 155h28v11h-28z
+             M272 85h11v67h-11z"/>
+
+    <!-- S -->
+    <path d="M310 85h53v11h-53z M310 99h11v28h-11z
+             M310 127h53v11h-53z M352 138h11v17h-11z
+             M310 155h53v11h-53z"/>
+
+    <!-- H -->
+    <path d="M390 85h11v81h-11z M432 85h11v81h-11z
+             M401 127h31v11h-31z"/>
+
+    <!-- I -->
+    <path d="M470 85h53v11h-53z M491 96h11v59h-11z
+             M470 155h53v11h-53z"/>
+
+    <!-- K -->
+    <path d="M550 85h11v81h-11z M564 115h11v14h-11z
+             M578 101h11v14h-11z M592 87h11v14h-11z
+             M578 129h11v14h-11z M592 143h11v14h-11z"/>
+  </g>
+
+  <text x="400" y="238"
+        fill="#8B949E"
+        font-family="monospace"
+        font-size="13"
+        text-anchor="middle">
+    B.SC. IT STUDENT • ASPIRING DATA ANALYST
+  </text>
+
+</svg>
