@@ -76,7 +76,7 @@
 
 <div align="center">
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=Kaushik2004-sys&theme=github-compact" width="95%" />
+<img src="./assets/contribution.svg" width="100%" alt="GitHub Contribution Activity"/>
 
 </div>
 
