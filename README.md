@@ -70,12 +70,7 @@
 
 ## 🟩 GitHub Statistics
 
-<div align="center">
-
-<img src="https://github-readme-stats.vercel.app/api?username=Kaushik2004-sys&show_icons=true&theme=github_dark&hide_border=true" width="48%" />
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Kaushik2004-sys&layout=compact&theme=github_dark&hide_border=true" width="40%" />
-
-</div>
+[View my GitHub statistics and repositories](https://github.com/Kaushik2004-sys?tab=repositories)
 
 ## 🟩 Contribution Activity
 
