@@ -1,16 +1,80 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**Kaushik2004-sys/Kaushik2004-sys** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+# 🟩 K A U S H I K
 
-Here are some ideas to get you started:
+### `B.Sc. IT Student | Aspiring Data Analyst`
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩
+
+</div>
+
+## 🟩 About Me
+
+```text
+┌─────────────────────────────────────────┐
+│  > Initializing developer profile...    │
+│  > Loading education...                │
+│  > B.Sc. Information Technology         │
+│  > Exploring Data Analytics             │
+│  > Building practical projects          │
+│  > Learning continuously...              │
+│  > Status: Ready to grow                │
+└─────────────────────────────────────────┘
+```
+
+- 🎓 B.Sc. IT Student
+- 📊 Exploring Data Analytics
+- 💻 Interested in technology and problem-solving
+- 🚀 Building practical projects
+- 📈 Learning and improving every day
+
+## 🟩 Tech Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=python,mysql,html,css,js,git,github,vscode&perline=8" />
+
+</div>
+
+## 🟩 GitHub Statistics
+
+<div align="center">
+
+<img src="https://github-readme-stats.vercel.app/api?username=Kaushik2004-sys&show_icons=true&theme=github_dark&hide_border=true" width="48%" />
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Kaushik2004-sys&layout=compact&theme=github_dark&hide_border=true" width="40%" />
+
+</div>
+
+## 🟩 Contribution Activity
+
+<div align="center">
+
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=Kaushik2004-sys&theme=github-compact" width="95%" />
+
+</div>
+
+## 🟩 Featured Project
+
+### 🌱 Agriworks Manager
+
+A project focused on agricultural management.
+
+[View Repository](https://github.com/Kaushik2004-sys/agriworks-manager)
+
+## 🟩 Connect With Me
+
+<div align="center">
+
+[![GitHub](https://img.shields.io/badge/GitHub-Kaushik2004--sys-0D1117?style=for-the-badge&logo=github)](https://github.com/Kaushik2004-sys)
+
+</div>
+
+---
+
+<div align="center">
+
+🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩
+
+`BUILD • LEARN • IMPROVE`
+
+</div>
