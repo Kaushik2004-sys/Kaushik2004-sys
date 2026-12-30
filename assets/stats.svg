@@ -1,0 +1,71 @@
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="400" height="250">
+    <rect width="400" height="250"
+          rx="12" fill="#0d1117"/>
+    <rect x="1" y="1" width="398"
+          height="248" rx="12"
+          fill="none" stroke="#30363d"/>
+    <text x="30" y="38"
+          fill="#39d353" font-family="Arial"
+          font-size="20" font-weight="bold">
+      GITHUB STATISTICS
+    </text>
+    
+      <circle cx="32" cy="76"
+              r="4" fill="#39d353"/>
+      <text x="48" y="80"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="15">
+        Public Repositories
+      </text>
+      <text x="355" y="80"
+            fill="#39d353"
+            font-family="Arial"
+            font-size="17" font-weight="bold"
+            text-anchor="end">
+        2
+      </text>
+      <circle cx="32" cy="118"
+              r="4" fill="#39d353"/>
+      <text x="48" y="122"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="15">
+        Total Stars
+      </text>
+      <text x="355" y="122"
+            fill="#39d353"
+            font-family="Arial"
+            font-size="17" font-weight="bold"
+            text-anchor="end">
+        1
+      </text>
+      <circle cx="32" cy="160"
+              r="4" fill="#39d353"/>
+      <text x="48" y="164"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="15">
+        Commits (last year)
+      </text>
+      <text x="355" y="164"
+            fill="#39d353"
+            font-family="Arial"
+            font-size="17" font-weight="bold"
+            text-anchor="end">
+        77
+      </text>
+      <circle cx="32" cy="202"
+              r="4" fill="#39d353"/>
+      <text x="48" y="206"
+            fill="#c9d1d9"
+            font-family="Arial" font-size="15">
+        Pull Requests (last year)
+      </text>
+      <text x="355" y="206"
+            fill="#39d353"
+            font-family="Arial"
+            font-size="17" font-weight="bold"
+            text-anchor="end">
+        0
+      </text>
+  </svg>
