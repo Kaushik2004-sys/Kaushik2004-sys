@@ -84,7 +84,87 @@ async function main() {
     );
   }
 
-  // 1. CONTRIBUTION GRAPH
+  // 1. CONTRIBUTION GRAPH - YEAR WISE
+
+  const currentYear = new Date().getUTCFullYear();
+  const previousYear = currentYear - 1;
+
+  const yearQuery = `
+    query(
+      $username: String!,
+      $currentFrom: DateTime!,
+      $currentTo: DateTime!,
+      $previousFrom: DateTime!,
+      $previousTo: DateTime!
+    ) {
+      user(login: $username) {
+        current: contributionsCollection(
+          from: $currentFrom,
+          to: $currentTo
+        ) {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                weekday
+                contributionCount
+              }
+            }
+          }
+        }
+        previous: contributionsCollection(
+          from: $previousFrom,
+          to: $previousTo
+        ) {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                weekday
+                contributionCount
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const yearResponse = await fetch(
+    "https://api.github.com/graphql",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        query: yearQuery,
+        variables: {
+          username,
+          currentFrom: `${currentYear}-01-01T00:00:00Z`,
+          currentTo: `${currentYear}-12-31T23:59:59Z`,
+          previousFrom: `${previousYear}-01-01T00:00:00Z`,
+          previousTo: `${previousYear}-12-31T23:59:59Z`
+        }
+      })
+    }
+  );
+
+  const yearResult = await yearResponse.json();
+
+  if (!yearResponse.ok || yearResult.errors) {
+    throw new Error(JSON.stringify(yearResult));
+  }
+
+  const currentCalendar =
+    yearResult.data.user.current.contributionCalendar;
+
+  const previousCalendar =
+    yearResult.data.user.previous.contributionCalendar;
+
   const greens = [
     "#161b22",
     "#0e4429",
@@ -93,47 +173,211 @@ async function main() {
     "#39d353"
   ];
 
-  let squares = "";
+  const months = [
+    "Jan", "Feb", "Mar", "Apr",
+    "May", "Jun", "Jul", "Aug",
+    "Sep", "Oct", "Nov", "Dec"
+  ];
 
-  calendar.weeks.forEach((week, x) => {
-    week.contributionDays.forEach(day => {
-      const count = day.contributionCount;
+  function getLevel(count) {
+    if (count === 0) return 0;
+    if (count <= 3) return 1;
+    if (count <= 6) return 2;
+    if (count <= 9) return 3;
+    return 4;
+  }
 
-      const level =
-        count === 0 ? 0 :
-        count <= 3 ? 1 :
-        count <= 6 ? 2 :
-        count <= 9 ? 3 : 4;
+  function drawCalendar(calendar, year, offset) {
+    let squares = "";
+    let monthLabels = "";
 
-      squares += `
+    calendar.weeks.forEach((week, x) => {
+      week.contributionDays.forEach(day => {
+
+        const month = Number(day.date.slice(5, 7));
+        const date = Number(day.date.slice(8, 10));
+
+        const posX = 60 + x * 13;
+        const posY = offset + 80 + day.weekday * 13;
+
+        // Month labels
+        if (date === 1) {
+          monthLabels += `
+            <text
+              x="${posX}"
+              y="${offset + 65}"
+              fill="#8b949e"
+              font-family="Arial"
+              font-size="12">
+              ${months[month - 1]}
+            </text>`;
+        }
+
+        // Contribution squares
+        squares += `
+          <rect
+            x="${posX}"
+            y="${posY}"
+            width="11"
+            height="11"
+            rx="2"
+            fill="${greens[getLevel(
+              day.contributionCount
+            )]}">
+            <title>
+              ${day.date}: ${day.contributionCount}
+              contributions
+            </title>
+          </rect>`;
+      });
+    });
+
+    // Less - More legend
+    let legend = "";
+
+    greens.forEach((color, index) => {
+      legend += `
         <rect
-          x="${30 + x * 14}"
-          y="${65 + day.weekday * 14}"
+          x="${630 + index * 17}"
+          y="${offset + 192}"
           width="11"
           height="11"
           rx="2"
-          fill="${greens[level]}">
-          <title>${day.date}: ${count} contributions</title>
-        </rect>`;
+          fill="${color}"/>`;
     });
-  });
 
-  save("contribution", `
-  <svg xmlns="http://www.w3.org/2000/svg"
-       width="800" height="190">
-    <rect width="800" height="190"
-          rx="12" fill="#0d1117"/>
-    <text x="30" y="32" fill="#39d353"
-          font-size="18" font-family="Arial"
-          font-weight="bold">
-      GITHUB CONTRIBUTION ACTIVITY
-    </text>
-    ${squares}
-    <text x="30" y="180" fill="#8b949e"
-          font-size="12" font-family="Arial">
-      ${calendar.totalContributions} contributions in the last year
-    </text>
-  </svg>`);
+    return `
+      <!-- Background -->
+      <rect
+        x="1"
+        y="${offset + 1}"
+        width="798"
+        height="223"
+        rx="12"
+        fill="#0d1117"
+        stroke="#30363d"/>
+
+      <!-- Year and contribution count -->
+      <text
+        x="25"
+        y="${offset + 33}"
+        fill="#39d353"
+        font-family="Arial"
+        font-size="18"
+        font-weight="bold">
+        ${calendar.totalContributions}
+        contributions in ${year}
+      </text>
+
+      <!-- Year badge -->
+      <rect
+        x="680"
+        y="${offset + 15}"
+        width="95"
+        height="28"
+        rx="6"
+        fill="#238636"/>
+
+      <text
+        x="727"
+        y="${offset + 34}"
+        text-anchor="middle"
+        fill="#ffffff"
+        font-family="Arial"
+        font-size="15"
+        font-weight="bold">
+        ${year}
+      </text>
+
+      <!-- Month labels -->
+      ${monthLabels}
+
+      <!-- Weekday labels -->
+      <text
+        x="18"
+        y="${offset + 102}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        Mon
+      </text>
+
+      <text
+        x="18"
+        y="${offset + 128}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        Wed
+      </text>
+
+      <text
+        x="18"
+        y="${offset + 154}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        Fri
+      </text>
+
+      <!-- Activity squares -->
+      ${squares}
+
+      <!-- Footer -->
+      <text
+        x="25"
+        y="${offset + 202}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        GitHub Contribution Activity
+      </text>
+
+      <text
+        x="590"
+        y="${offset + 202}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        Less
+      </text>
+
+      ${legend}
+
+      <text
+        x="722"
+        y="${offset + 202}"
+        fill="#8b949e"
+        font-family="Arial"
+        font-size="12">
+        More
+      </text>
+    `;
+  }
+
+  const contributionSVG = `
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="800"
+      height="460"
+      viewBox="0 0 800 460">
+
+      ${drawCalendar(
+        currentCalendar,
+        currentYear,
+        0
+      )}
+
+      ${drawCalendar(
+        previousCalendar,
+        previousYear,
+        235
+      )}
+
+    </svg>
+  `;
+
+  save("contribution", contributionSVG);
 
   // 2. GITHUB STATISTICS
   const stars = repos.nodes.reduce(
